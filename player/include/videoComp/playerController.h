@@ -87,7 +87,5 @@ private:
 
     double seekTarget_ = 0;
     bool seekActive_ = false;
-
     QTimer* timer_ = nullptr;
-    QTimer* seekTimer_ = nullptr;
 };

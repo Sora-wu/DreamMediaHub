@@ -80,6 +80,15 @@ PlayerController::PlayerController(QObject* parent) : QObject(parent) {
         audioSink_->start(audioBufferDevice_);
     }
 
+    player_->setOnSeekCallback([this](uint32_t serial) {
+        QMetaObject::invokeMethod(this, [this, serial] {
+            if (audioBufferDevice_) {
+                audioBufferDevice_->onSeek(serial);
+            }
+            seekActive_ = false;
+        }, Qt::QueuedConnection);
+    });
+
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, &PlayerController::onTimerUpdate);
     timer_->start(250);
@@ -153,6 +162,7 @@ void PlayerController::open(const QString& path) {
 
     const QFileInfo fileInfo(path);
     mediaName_ = fileInfo.fileName();
+    seekTarget_ = player_->getCurrentTime();
 }
 
 void PlayerController::play() {
@@ -179,7 +189,7 @@ void PlayerController::pause() {
 }
 
 void PlayerController::togglePlay() {
-    if (player_) {
+    if (!player_) {
         return;
     }
 
@@ -190,38 +200,27 @@ void PlayerController::seek(int second, bool isRelative) {
     if (!player_) {
         return;
     }
+
     if (!seekActive_) {
         seekTarget_ = player_->getCurrentTime();
     }
-
-    seekActive_ = true;
-    seekTarget_ = isRelative ? std::clamp(seekTarget_ + second, 0.0, static_cast<double>(duration_)) : second;
-
     play();
-    if (!player_) {
-        return;
+
+    double duration = player_->getDuration();
+    seekTarget_ = std::clamp(seekTarget_ + second, 0.0, duration);
+    double seekRel = second;
+    if (!isRelative) {
+        seekTarget_ = second;
+        seekRel = 0;
     }
-    player_->seek(seekTarget_, second);
+    seekActive_ = true;
+    player_->seek(seekTarget_, seekRel);
 
     const uint32_t targetProgress = static_cast<uint32_t>(seekTarget_);
     if (currentProgress_ != targetProgress) {
         currentProgress_ = targetProgress;
         emit currentProgressChanged();
     }
-
-    if (!player_) {
-        return;
-    }
-    if (!seekTimer_) {
-        seekTimer_ = new QTimer(this);
-        seekTimer_->setSingleShot(true);
-        seekTimer_->setInterval(300);
-        connect(seekTimer_, &QTimer::timeout, this, [this]() {
-            seekActive_ = false;
-        });
-    }
-
-    seekTimer_->start();
 }
 
 void PlayerController::setVolume(uint32_t newVolume) {
@@ -253,11 +252,6 @@ void PlayerController::stop() {
         timer_->stop();
         delete timer_;
         timer_ = nullptr;
-    }
-    if (seekTimer_) {
-        seekTimer_->stop();
-        delete seekTimer_;
-        seekTimer_ = nullptr;
     }
     seekActive_ = false;
 

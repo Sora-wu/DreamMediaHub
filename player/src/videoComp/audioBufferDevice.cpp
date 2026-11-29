@@ -28,8 +28,6 @@ AudioBufferDevice::~AudioBufferDevice() {
 
 void AudioBufferDevice::setPlayer(Dream::DreamPlayer* player) {
     player_ = player;
-
-    player_->setOnSeekCallback([this](uint32_t serial){ onSeek(serial); });
 }
 
 void AudioBufferDevice::startPull() {
