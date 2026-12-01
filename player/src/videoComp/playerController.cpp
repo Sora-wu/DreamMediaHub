@@ -208,13 +208,11 @@ void PlayerController::seek(int second, bool isRelative) {
 
     double duration = player_->getDuration();
     seekTarget_ = std::clamp(seekTarget_ + second, 0.0, duration);
-    double seekRel = second;
     if (!isRelative) {
         seekTarget_ = second;
-        seekRel = 0;
     }
     seekActive_ = true;
-    player_->seek(seekTarget_, seekRel);
+    player_->seek(seekTarget_);
 
     const uint32_t targetProgress = static_cast<uint32_t>(seekTarget_);
     if (currentProgress_ != targetProgress) {
