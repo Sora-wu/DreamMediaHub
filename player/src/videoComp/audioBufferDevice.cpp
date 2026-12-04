@@ -52,7 +52,7 @@ void AudioBufferDevice::stopPull() {
 void AudioBufferDevice::pull(std::stop_token st) {
     assert(player_);
 
-    Dream::AudioFrame* audioFrame = nullptr;
+    const Dream::AudioFrame* audioFrame = nullptr;
     constexpr uint32_t bytesPerSample = CHANNEL_COUNT * SAMPLE_SIZE;
     uint32_t offset = 0;
 

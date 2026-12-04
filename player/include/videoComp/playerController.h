@@ -70,7 +70,7 @@ signals:
 
 private slots:
     void onTimerUpdate();
-    void onPlaybackCompleted();
+    void onPlaybackCompleted(int errorCode);
 
 private:
     QString mediaName_{};

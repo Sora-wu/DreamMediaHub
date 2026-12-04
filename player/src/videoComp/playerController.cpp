@@ -46,8 +46,10 @@ PlayerController::PlayerController(QObject* parent) : QObject(parent) {
     if (!player_) {
         qFatal() << "DreamPlayerContext::createDreamPlayer failed";
     }
-    player_->setOnPlaybackCompletedCallback([this] {
-        QMetaObject::invokeMethod(this, &PlayerController::onPlaybackCompleted, Qt::QueuedConnection);
+    player_->setOnPlaybackCompletedCallback([this](int errorCode) {
+        QMetaObject::invokeMethod(this, [this, errorCode] {
+            onPlaybackCompleted(errorCode);
+        }, Qt::QueuedConnection);
     });
 
     const QStringList argsList = QCoreApplication::arguments();
@@ -295,7 +297,9 @@ void PlayerController::onTimerUpdate() {
 }
 
 // 因为是QueuedConnection回调，不能保证player_还存在，所以需要特判
-void PlayerController::onPlaybackCompleted() {
+void PlayerController::onPlaybackCompleted(int errorCode) {
+    (void)errorCode;
+
     if (!player_) {
         emit isPlayingChanged();
         return;

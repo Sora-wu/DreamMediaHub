@@ -93,7 +93,7 @@ void OpenGLRender::render() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     const bool active = renderAccess_ && renderAccess_->withPlayer([this](DreamPlayer& player) {
-        VideoFrame* videoFrame = player.getVideoFrame();
+        const VideoFrame* videoFrame = player.getVideoFrame();
         if (!videoFrame || !videoFrame->data[0] || !videoFrame->frameWidth || !videoFrame->frameHeight) {
             return;
         }
@@ -253,7 +253,7 @@ void OpenGLRender::initTexture(GLuint textureHandle, const char* uniformName, ui
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-QRect OpenGLRender::updateItemRect(VideoFrame* videoFrame) const {
+QRect OpenGLRender::updateItemRect(const VideoFrame* videoFrame) const {
     const uint32_t height = videoFrame->frameHeight;
     const uint32_t width = videoFrame->frameWidth;
 
@@ -278,7 +278,7 @@ QRect OpenGLRender::updateItemRect(VideoFrame* videoFrame) const {
     return itemRect;
 }
 
-void OpenGLRender::updateMVP(VideoFrame* videoFrame) {
+void OpenGLRender::updateMVP(const VideoFrame* videoFrame) {
     const QRect itemRect = updateItemRect(videoFrame);
     const float left = itemRect.left();
     const float right = left + itemRect.width();

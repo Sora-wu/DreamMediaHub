@@ -50,12 +50,11 @@ public:
 private:
     bool compileShader();
     void cleanup();
-    void initDebugMessage();
     void initialize();
     void initTexture(GLuint textureHandle, const char* uniformName, uint32_t textureIndex);
 
-    QRect updateItemRect(Dream::VideoFrame* videoFrame) const;
-    void updateMVP(Dream::VideoFrame* videoFrame);
+    QRect updateItemRect(const Dream::VideoFrame* videoFrame) const;
+    void updateMVP(const Dream::VideoFrame* videoFrame);
     void updateTexture(GLuint textureHandle, uint32_t textureIndex, uint32_t frameWidth, uint32_t frameHeight, int stride, char* data);
 
 private:
