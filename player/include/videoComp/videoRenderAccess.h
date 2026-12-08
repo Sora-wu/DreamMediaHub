@@ -36,7 +36,16 @@ public:
         player_ = nullptr;
     }
 
+    void setSerial(uint32_t serial) {
+        serial_ = serial;
+    }
+
+    uint32_t getSerial() {
+        return serial_;
+    }
+
 private:
+    std::atomic<uint32_t> serial_ = 0;
     std::atomic<bool> closed_ = false;
     std::mutex mutex_;
     Dream::DreamPlayer* player_;

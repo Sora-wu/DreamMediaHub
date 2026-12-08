@@ -87,6 +87,7 @@ PlayerController::PlayerController(QObject* parent) : QObject(parent) {
             if (audioBufferDevice_) {
                 audioBufferDevice_->onSeek(serial);
             }
+            renderAccess_->setSerial(serial);
             seekActive_ = false;
         }, Qt::QueuedConnection);
     });

@@ -94,7 +94,8 @@ void OpenGLRender::render() {
 
     const bool active = renderAccess_ && renderAccess_->withPlayer([this](DreamPlayer& player) {
         const VideoFrame* videoFrame = player.getVideoFrame();
-        if (!videoFrame || !videoFrame->data[0] || !videoFrame->frameWidth || !videoFrame->frameHeight) {
+        if (!videoFrame || !videoFrame->data[0] || !videoFrame->frameWidth || !videoFrame->frameHeight
+                || renderAccess_->getSerial() != videoFrame->serial) {
             return;
         }
 
