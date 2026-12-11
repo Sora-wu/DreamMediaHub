@@ -88,9 +88,7 @@ void OpenGLRender::render() {
     glDisable(GL_BLEND);
     glDisable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     const bool active = renderAccess_ && renderAccess_->withPlayer([this](DreamPlayer& player) {
         const VideoFrame* videoFrame = player.getVideoFrame();
@@ -99,6 +97,7 @@ void OpenGLRender::render() {
             return;
         }
 
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glUseProgram(program_);
         updateMVP(videoFrame);
 

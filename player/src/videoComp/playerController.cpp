@@ -204,9 +204,11 @@ void PlayerController::seek(int second, bool isRelative) {
         return;
     }
 
-    if (!seekActive_) {
-        seekTarget_ = player_->getCurrentTime();
+    if (seekActive_) {
+        return;
     }
+
+    seekTarget_ = player_->getCurrentTime();
     play();
 
     double duration = player_->getDuration();
