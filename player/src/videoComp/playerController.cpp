@@ -46,8 +46,13 @@ PlayerController::PlayerController(QObject* parent) : QObject(parent) {
     if (!player_) {
         qFatal() << "DreamPlayerContext::createDreamPlayer failed";
     }
-    player_->setOnPlaybackCompletedCallback([this](int errorCode) {
-        QMetaObject::invokeMethod(this, [this, errorCode] {
+    renderAccess_ = std::make_shared<VideoRenderAccess>(player_);
+    const std::weak_ptr session = renderAccess_;
+    player_->setOnPlaybackCompletedCallback([this, session](int errorCode) {
+        QMetaObject::invokeMethod(this, [this, session, errorCode] {
+            if (!player_ || !renderAccess_ || session.lock() != renderAccess_) {
+                return;
+            }
             onPlaybackCompleted(errorCode);
         }, Qt::QueuedConnection);
     });
@@ -55,7 +60,6 @@ PlayerController::PlayerController(QObject* parent) : QObject(parent) {
     const QStringList argsList = QCoreApplication::arguments();
     const QString& url = argsList[1];
     open(url);
-    renderAccess_ = std::make_shared<VideoRenderAccess>(player_);
 
     QAudioFormat format;
     format.setSampleRate(AudioBufferDevice::SAMPLE_RATE);
@@ -82,8 +86,11 @@ PlayerController::PlayerController(QObject* parent) : QObject(parent) {
         audioSink_->start(audioBufferDevice_);
     }
 
-    player_->setOnSeekCallback([this](uint32_t serial) {
-        QMetaObject::invokeMethod(this, [this, serial] {
+    player_->setOnSeekCallback([this, session](uint32_t serial) {
+        QMetaObject::invokeMethod(this, [this, session, serial] {
+            if (!player_ || !renderAccess_ || session.lock() != renderAccess_) {
+                return;
+            }
             if (audioBufferDevice_) {
                 audioBufferDevice_->onSeek(serial);
             }

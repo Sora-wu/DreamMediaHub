@@ -21,7 +21,7 @@ class RecorderController : public QObject {
     Q_OBJECT
 
 public:
-    explicit RecorderController(QObject* parent = nullptr) {}
+    explicit RecorderController(QObject* parent = nullptr) : QObject(parent) {}
 
     Q_INVOKABLE void start(const QString& path);
     Q_INVOKABLE void stop();
